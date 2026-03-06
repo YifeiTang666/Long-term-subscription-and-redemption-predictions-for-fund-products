@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蚂蚁财富基金申赎预测赛题说明</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1677ff',
+                        secondary: '#4096ff',
+                        neutral: '#f5f7fa',
+                        dark: '#1f2937',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .section-card {
+                @apply bg-white rounded-lg shadow-md p-6 mb-6 transition-all hover:shadow-lg;
+            }
+            .heading-underline {
+                @apply border-b-2 border-primary/20 pb-2 mb-4;
+            }
+            .table-responsive {
+                @apply overflow-x-auto;
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral font-sans text-dark">
+    <!-- 页面头部 -->
+    <header class="bg-primary text-white py-8 mb-8">
+        <div class="container mx-auto px-4 md:px-8">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">蚂蚁财富基金申赎预测赛题</h1>
+            <p class="text-lg opacity-90">一站式理财服务平台基金交易预测挑战赛</p>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-4 md:px-8 mb-12">
+        <!-- 任务介绍 -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold text-primary heading-underline">
+                <i class="fa fa-info-circle mr-2"></i>任务介绍
+            </h2>
+            <p class="mb-4">
+                蚂蚁财富作为一站式理财服务平台，支撑大规模基金申购和赎回交易。精准预测基金产品未来申赎量具有重要意义：
+            </p>
+            <ul class="list-disc pl-6 mb-4 space-y-2">
+                <li><strong>平台角度</strong>：科学指导流动性管理，降低资金成本，揭示资金流向，部署预警和运营策略，避免AUM流失</li>
+                <li><strong>用户角度</strong>：提前提示机构做好交易准备，降低用户收益摩擦，保证收益体感</li>
+            </ul>
+        </section>
+
+        <!-- 任务目标 -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold text-primary heading-underline">
+                <i class="fa fa-bullseye mr-2"></i>任务目标
+            </h2>
+            <p class="mb-4">
+                基于20只基金的历史申赎时间序列及平台侧关键特征，参赛者需要完成：
+            </p>
+            <ol class="list-decimal pl-6 mb-4 space-y-2">
+                <li>借助开源大模型（&lt; 64B）自行获取和构造有效特征（金融类特征强制使用大模型构造）</li>
+                <li>训练时序模型，建模产品收益和市场行情波动，预测每只基金在2025/7/25 - 2025/7/31共7天的每日申购量和赎回量</li>
+            </ol>
+            <p class="text-gray-600 italic">
+                最终成绩综合申赎预测精度（60%）和大模型使用能力（40%）判定
+            </p>
+        </section>
+
+        <!-- 任务数据 -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold text-primary heading-underline">
+                <i class="fa fa-database mr-2"></i>任务数据
+            </h2>
+            <p class="mb-4">
+                数据集为 <code class="bg-gray-100 px-1 py-0.5 rounded">fund_apply_redeem_series.csv</code>，包含7列数据，涵盖基金基本信息、历史申赎数据和平台侧特征：
+            </p>
+            <div class="table-responsive mb-4">
+                <table class="min-w-full border-collapse bg-white">
+                    <thead>
+                        <tr class="bg-primary/10">
+                            <th class="border border-gray-300 px-4 py-2 text-left">序号</th>
+                            <th class="border border-gray-300 px-4 py-2 text-left">字段</th>
+                            <th class="border border-gray-300 px-4 py-2 text-left">描述</th>
+                            <th class="border border-gray-300 px-4 py-2 text-left">数据类型</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="hover:bg-gray-50">
+                            <td class="border border-gray-300 px-4 py-2">1</td>
+                            <td class="border border-gray-300 px-4 py-2">fund_code</td>
+                            <td class="border border-gray-300 px-4 py-2">基金code</td>
+                            <td class="border border-gray-300 px-4 py-2">string</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="border border-gray-300 px-4 py-2">2</td>
+                            <td class="border border-gray-300 px-4 py-2">transaction_date</td>
+                            <td class="border border-gray-300 px-4 py-2">交易日期</td>
+                            <td class="border border-gray-300 px-4 py-2">string</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="border border-gray-300 px-4 py-2">3</td>
+                            <td class="border border-gray-300 px-4 py-2">apply_amt</td>
+                            <td class="border border-gray-300 px-4 py-2">申购金额</td>
+                            <td class="border border-gray-300 px-4 py-2">double</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="border border-gray-300 px-4 py-2">4</td>
+                            <td class="border border-gray-300 px-4 py-2">redeem_amt</td>
+                            <td class="border border-gray-300 px-4 py-2">赎回金额</td>
+                            <td class="border border-gray-300 px-4 py-2">double</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="border border-gray-300 px-4 py-2">5</td>
+                            <td class="border border-gray-300 px-4 py-2">uv_key_page_1</td>
+                            <td class="border border-gray-300 px-4 py-2">申赎核心页面 1 曝光uv</td>
+                            <td class="border border-gray-300 px-4 py-2">double</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="border border-gray-300 px-4 py-2">6</td>
+                            <td class="border border-gray-300 px-4 py-2">uv_key_page_2</td>
+                            <td class="border border-gray-300 px-4 py-2">申赎核心页面 2 曝光uv</td>
+                            <td class="border border-gray-300 px-4 py-2">double</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="border border-gray-300 px-4 py-2">7</td>
+                            <td class="border border-gray-300 px-4 py-2">uv_key_page_3</td>
+                            <td class="border border-gray-300 px-4 py-2">申赎核心页面 3 曝光uv</td>
+                            <td class="border border-gray-300 px-4 py-2">double</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-gray-700">
+                <i class="fa fa-exclamation-circle text-secondary mr-1"></i>
+                比赛期间会按日上传最新基金申赎数据（最后一次上传日期为2025/7/25，对应交易日期2025/7/24），建议使用最完整数据建模。
+            </p>
+        </section>
+
+        <!-- 任务规则及提交说明 -->
+        <section class="section-card">
+            <h2 class="text-2xl font-bold text-primary heading-underline">
+                <i class="fa fa-list-alt mr-2"></i>任务规则及提交说明
+            </h2>
+
+            <!-- 赛题阶段 -->
+            <div class="mb-6">
+                <h3 class="text-xl font-semibold mb-3 text-secondary">赛题阶段划分</h3>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <!-- A榜 -->
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h4 class="font-bold text-primary mb-2">A榜（评测阶段）</h4>
+                        <ul class="list-disc pl-6 space-y-1 text-sm">
+                            <li>时间：2025/6/3 - 2025/7/25</li>
+                            <li>数据更新：T-1日24点前上传T-2日最新数据</li>
+                            <li>预测范围：T日预测T-1日至T+5日（7天）</li>
+                            <li>提交限制：每日每队最多提交3次，取最后一次</li>
+                            <li>结果公布：T+6日24点前公布精度和排名</li>
+                            <li>备注：自由评测，不影响最终奖项</li>
+                        </ul>
+                    </div>
+                    <!-- B榜 -->
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <h4 class="font-bold text-green-600 mb-2">B榜（最终阶段）</h4>
+                        <ul class="list-disc pl-6 space-y-1 text-sm">
+                            <li>时间：2025/7/26</li>
+                            <li>数据更新：2025/7/25 24点前上传2025/7/24数据</li>
+                            <li>预测范围：2025/7/25 至 2025/7/31（7天）</li>
+                            <li>提交限制：每队最多提交3次，取最后一次</li>
+                            <li>结果公布：2025/8/1公布精度和排名</li>
+                            <li>备注：决定最终奖项，需A榜有有效成绩</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 提交文件 -->
+            <div class="mb-6">
+                <h3 class="text-xl font-semibold mb-3 text-secondary">提交文件要求</h3>
+                <ul class="list-none space-y-3">
+                    <li class="bg-gray-50 p-3 rounded">
+                        <strong>1. 大模型使用记录文件</strong>：<code class="bg-gray-200 px-1 py-0.5 rounded">llm_record.docx</code>
+                        <p class="text-sm text-gray-600 mt-1">
+                            记录大模型构造特征的全过程，包含使用的大模型、prompt构造、输出结果等截图（仅B榜提交）
+                        </p>
+                    </li>
+                    <li class="bg-gray-50 p-3 rounded">
+                        <strong>2. 最终训练集文件</strong>：<code class="bg-gray-200 px-1 py-0.5 rounded">train_set.csv</code>
+                        <p class="text-sm text-gray-600 mt-1">
+                            基础7列数据 + 所有构造特征，逗号分隔（仅B榜提交）
+                        </p>
+                    </li>
+                    <li class="bg-gray-50 p-3 rounded">
+                        <strong>3. 预测结果文件</strong>：<code class="bg-gray-200 px-1 py-0.5 rounded">predict_result.csv</code>
+                        <p class="text-sm text-gray-600 mt-1">
+                            包含fund_code、transaction_date、apply_amt_pred、redeem_amt_pred四个字段（A/B榜均需提交）
+                        </p>
+                    </li>
+                </ul>
+                <p class="mt-2 text-sm text-gray-700">
+                    <i class="fa fa-file-zip-o mr-1"></i>
+                    所有文件打包为 <code class="bg-gray-200 px-1 py-0.5 rounded">result.zip</code> 提交
+                </p>
+                
+                <!-- 预测结果文件格式示例 -->
+                <div class="mt-4">
+                    <h4 class="font-semibold mb-2">预测结果文件格式示例：</h4>
+                    <div class="table-responsive">
+                        <table class="min-w-full border-collapse bg-white text-sm">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="border border-gray-300 px-3 py-1">fund_code</th>
+                                    <th class="border border-gray-300 px-3 py-1">transaction_date</th>
+                                    <th class="border border-gray-300 px-3 py-1">apply_amt_pred</th>
+                                    <th class="border border-gray-300 px-3 py-1">redeem_amt_pred</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="border border-gray-300 px-3 py-1">fund1</td>
+                                    <td class="border border-gray-300 px-3 py-1">20221110</td>
+                                    <td class="border border-gray-300 px-3 py-1">0.5</td>
+                                    <td class="border border-gray-300 px-3 py-1">0.2</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-gray-300 px-3 py-1">fund1</td>
+                                    <td class="border border-gray-300 px-3 py-1">20221116</td>
+                                    <td class="border border-gray-300 px-3 py-1">0.7</td>
+                                    <td class="border border-gray-300 px-3 py-1">0.2</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评分规则 -->
+            <div>
+                <h3 class="text-xl font-semibold mb-3 text-secondary">评分规则</h3>
+                
+                <!-- 评价指标 -->
+                <div class="mb-4">
+                    <h4 class="font-semibold mb-2">核心指标：WMAPE（加权平均绝对百分比误差）</h4>
+                    
+                    <!-- 公式展示 -->
+                    <div class="bg-white p-4 rounded-lg border border-gray-200 mb-4">
+                        <p class="font-medium mb-2">1. 单只基金的预测误差：</p>
+                        <div class="bg-gray-50 p-2 rounded mb-3">
+                            <img src="https://latex.codecogs.com/svg.image?WMAPE_i&space;=&space;\sum_{t=1}^{7}&space;\left(&space;\frac{|pred_t&space;-&space;real_t|}{real_t}&space;\times&space;\frac{real_t}{\sum_{k=1}^{7}real_k}&space;\right)" alt="单只基金WMAPE公式" class="w-full">
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">每日精度由每日申购/赎回量占比加权</p>
+                        
+                        <p class="font-medium mb-2">2. 所有基金的整体预测误差：</p>
+                        <div class="bg-gray-50 p-2 rounded mb-3">
+                            <img src="https://latex.codecogs.com/svg.image?WMAPE&space;=&space;\frac{1}{N}&space;\sum_{n=1}^{N}&space;WMAPE_n&space;\times&space;\frac{\sum_{t=1}^{7}real_t}{\sum_{j=1}^{N}\sum_{i=1}^{7}real_{i,j}}" alt="整体WMAPE公式" class="w-full">
+                        </div>
+                        <p class="text-sm text-gray-600 mb-3">每只产品精度由产品申购/赎回量占比加权</p>
+                        
+                        <p class="font-medium mb-2">3. 最终预测精度排序依据：</p>
+                        <div class="bg-gray-50 p-2 rounded mb-3">
+                            <img src="https://latex.codecogs.com/svg.image?WMAPE_{申购}&space;\times&space;0.5&space;&plus;&space;WMAPE_{赎回}&space;\times&space;0.5" alt="最终排序公式" class="w-full">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 最终排名规则 -->
+                <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                    <h4 class="font-semibold mb-2 text-yellow-700">最终排名规则</h4>
+                    <p class="mb-2">
+                        最终评分 = 40% × 大模型使用能力排名 + 60% × 预测精度排名
+                    </p>
+                    <p class="text-sm text-gray-700">
+                        <strong>大模型使用能力评分维度</strong>：信息表现形式（文本标签、embedding等）、提示工程能力、结果可复现性、结果全面性、资源利用优化能力
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-6">
+        <div class="container mx-auto px-4 md:px-8 text-center">
+            <p class="mb-2">蚂蚁财富基金申赎预测赛题说明</p>
+            <p class="text-sm opacity-70">© 2025 蚂蚁财富 - 一站式理财服务平台</p>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="backToTop" class="fixed bottom-6 right-6 bg-primary text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg opacity-0 transition-opacity duration-300">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 返回顶部功能
+        const backToTopBtn = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.replace('opacity-0', 'opacity-100');
+            } else {
+                backToTopBtn.classList.replace('opacity-100', 'opacity-0');
+            }
+        });
+        
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
